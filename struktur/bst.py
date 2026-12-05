@@ -1,4 +1,4 @@
-"""bst.py - Binary Search Tree, key = ID (misal ID Menu)."""
+
 from .dynamic_array import DynamicArray
 
 
@@ -30,7 +30,7 @@ class BST:
         elif key > node.key:
             node.right = self._insert(node.right, key, data)
         else:
-            raise ValueError("Key sudah ada")  # key harus unik
+            raise ValueError("Key sudah ada")  
         return node
 
     def _cari(self, key):
@@ -58,11 +58,10 @@ class BST:
         elif key > node.key:
             node.right = self._delete(node.right, key)
         else:
-            if node.left is None:      # 0 anak atau 1 anak (kanan)
+            if node.left is None:      
                 return node.right
-            if node.right is None:     # 1 anak (kiri)
+            if node.right is None:     
                 return node.left
-            # 2 anak: ganti dengan inorder successor (terkecil di kanan)
             pengganti = node.right
             while pengganti.left is not None:
                 pengganti = pengganti.left
@@ -71,7 +70,7 @@ class BST:
             node.right = self._delete(node.right, pengganti.key)
         return node
 
-    # tiga traversal: hasilnya DynamicArray berisi data
+
     def preorder(self):
         hasil = DynamicArray()
         self._pre(self.root, hasil)
