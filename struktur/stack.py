@@ -1,4 +1,3 @@
-"""stack.py - Stack (LIFO), dibangun dari DynamicArray."""
 from .dynamic_array import DynamicArray
 
 
@@ -23,7 +22,7 @@ class Stack:
         return self.items.get(self.items.size - 1)
 
     def display(self):
-        # dari puncak (terbaru) ke dasar
+
         if self.is_empty():
             print("  (stack kosong)")
         for i in range(self.items.size - 1, -1, -1):

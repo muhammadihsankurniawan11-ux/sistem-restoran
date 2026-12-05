@@ -1,6 +1,3 @@
-"""linked_list.py - Node dan Singly Linked List buatan sendiri."""
-
-
 class Node:
     def __init__(self, data):
         self.data = data
@@ -33,7 +30,6 @@ class LinkedList:
         self.size += 1
 
     def search(self, kondisi):
-        # cari dari head; kembalikan data, atau None kalau tidak ada
         sekarang = self.head
         while sekarang is not None:
             if kondisi(sekarang.data):
