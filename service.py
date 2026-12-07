@@ -144,15 +144,20 @@ class RestaurantService:
     def undo_last_action(self):
         """Batalkan pesanan terakhir yang dibuat (aksi teratas di Stack).
 
+        Aksi yang pesanannya sudah DIBATALKAN (misalnya lewat menu batalkan)
+        tidak perlu di-undo lagi, jadi dibuang dari Stack dan dilewati.
         Aksi baru diambil (pop) dari Stack setelah pembatalan berhasil.
-        Kalau gagal (misalnya pesanan sudah SELESAI), aksi tetap di Stack.
+        Kalau gagal (pesanan sudah SELESAI), aksi tetap di Stack.
         """
-        if self.actions.is_empty():
-            raise ValueError("Tidak ada aksi yang bisa di-undo")
-        catatan = self.actions.peek()
-        order = self.cancel_order(catatan.payload)
-        self.actions.pop()
-        return order
+        while not self.actions.is_empty():
+            catatan = self.actions.peek()
+            if self.find_order(catatan.payload).status == "DIBATALKAN":
+                self.actions.pop()
+                continue
+            order = self.cancel_order(catatan.payload)
+            self.actions.pop()
+            return order
+        raise ValueError("Tidak ada aksi yang bisa di-undo")
 
     def next_kitchen_ticket(self):
         """Tiket terdepan di antrean dapur tanpa mengeluarkannya (front)."""

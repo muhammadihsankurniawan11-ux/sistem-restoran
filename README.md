@@ -9,13 +9,11 @@ Aplikasi pemesanan restoran berbasis terminal (CLI) dengan Python (OOP). Semua s
 
 ## Anggota kelompok
 
-| No | Nama | NIM | Peran |
-|---|---|---|---|
-| 1 | (ketua) | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
+| No | Nama | NIM |
+|---|---|---|
+| 1 | Muhammad Ismail | 12550112245 |
+| 2 | Muhammad Ihsan Kurniawan | 12550112238 |
+| 3 | Muhammad Rajiv | 12550112078 |
 
 ## Kebutuhan
 
@@ -108,5 +106,6 @@ sesuai format tabel 5.3 laporan. Hasil persisnya berbeda di tiap komputer.
 ### Catatan undo
 
 Undo membatalkan pesanan terakhir yang dibuat (aksi teratas di Stack). Aksi baru diambil dari
-Stack kalau pembatalan berhasil. Kalau pesanan itu sudah SELESAI atau sudah dibatalkan, undo
-gagal dan aksinya tetap tersimpan di Stack.
+Stack kalau pembatalan berhasil. Aksi yang pesanannya sudah dibatalkan (misalnya lewat menu
+"Batalkan pesanan") dibuang dan dilewati, sehingga undo lanjut ke pesanan sebelumnya. Kalau
+pesanan teratas sudah SELESAI, undo gagal dan aksinya tetap tersimpan di Stack.
