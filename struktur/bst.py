@@ -1,4 +1,10 @@
+"""bst.py - Binary Search Tree yang menyeimbangkan diri (AVL).
 
+Setiap kali insert/delete, tinggi node diperbarui dan tree diputar (rotasi)
+bila selisih tinggi kiri-kanan lebih dari 1. Dengan begitu tinggi tree tetap
+sekitar log2(n) walaupun key dimasukkan berurutan (M001, M002, ...), sehingga
+search, insert, dan delete tetap O(log n).
+"""
 from .dynamic_array import DynamicArray
 
 
@@ -8,6 +14,7 @@ class BSTNode:
         self.data = data
         self.left = None
         self.right = None
+        self.tinggi = 1
 
 
 class BST:
@@ -30,7 +37,47 @@ class BST:
         elif key > node.key:
             node.right = self._insert(node.right, key, data)
         else:
-            raise ValueError("Key sudah ada")  
+            raise ValueError("Key sudah ada")
+        return self._seimbangkan(node)
+
+    # ---------- penyeimbangan AVL ----------
+    def _t(self, node):
+        return node.tinggi if node is not None else 0
+
+    def _perbarui(self, node):
+        kiri, kanan = self._t(node.left), self._t(node.right)
+        node.tinggi = 1 + (kiri if kiri > kanan else kanan)
+
+    def _faktor(self, node):
+        return self._t(node.left) - self._t(node.right)
+
+    def _rotasi_kanan(self, y):
+        x = y.left
+        y.left = x.right
+        x.right = y
+        self._perbarui(y)
+        self._perbarui(x)
+        return x
+
+    def _rotasi_kiri(self, x):
+        y = x.right
+        x.right = y.left
+        y.left = x
+        self._perbarui(x)
+        self._perbarui(y)
+        return y
+
+    def _seimbangkan(self, node):
+        self._perbarui(node)
+        faktor = self._faktor(node)
+        if faktor > 1:                          # berat ke kiri
+            if self._faktor(node.left) < 0:     # kasus kiri-kanan
+                node.left = self._rotasi_kiri(node.left)
+            return self._rotasi_kanan(node)
+        if faktor < -1:                         # berat ke kanan
+            if self._faktor(node.right) > 0:    # kasus kanan-kiri
+                node.right = self._rotasi_kanan(node.right)
+            return self._rotasi_kiri(node)
         return node
 
     def _cari(self, key):
@@ -58,9 +105,9 @@ class BST:
         elif key > node.key:
             node.right = self._delete(node.right, key)
         else:
-            if node.left is None:      
+            if node.left is None:
                 return node.right
-            if node.right is None:     
+            if node.right is None:
                 return node.left
             pengganti = node.right
             while pengganti.left is not None:
@@ -68,8 +115,7 @@ class BST:
             node.key = pengganti.key
             node.data = pengganti.data
             node.right = self._delete(node.right, pengganti.key)
-        return node
-
+        return self._seimbangkan(node)
 
     def preorder(self):
         hasil = DynamicArray()
@@ -105,11 +151,4 @@ class BST:
             hasil.append(node.data)
 
     def height(self):
-        return self._height(self.root)
-
-    def _height(self, node):
-        if node is None:
-            return 0
-        kiri = self._height(node.left)
-        kanan = self._height(node.right)
-        return 1 + (kiri if kiri > kanan else kanan)
+        return self._t(self.root)

@@ -70,6 +70,17 @@ class RestaurantService:
         pelanggan.update(nama, kontak)
         return pelanggan
 
+    def delete_customer(self, id_pelanggan):
+        pelanggan = self.find_customer(id_pelanggan)
+        if pelanggan is None:
+            raise ValueError("Pelanggan tidak ditemukan")
+        aktif = pelanggan.riwayat.search(lambda o: o.status in ("MENUNGGU", "DIPROSES"))
+        if aktif is not None:
+            raise ValueError(f"Pelanggan masih punya pesanan aktif ({aktif.id_pesanan})")
+        self.customer_hash.delete(id_pelanggan)
+        self.customers.remove_at(self.customers.find_index(lambda c: c.id_pelanggan == id_pelanggan))
+        return pelanggan
+
     def find_order(self, id_pesanan):
         i = self.orders.find_index(lambda o: o.id_pesanan == id_pesanan)
         return self.orders.get(i) if i != -1 else None
@@ -131,11 +142,29 @@ class RestaurantService:
         return order
 
     def undo_last_action(self):
-        """Batalkan pesanan terakhir yang dibuat (aksi teratas di Stack)."""
+        """Batalkan pesanan terakhir yang dibuat (aksi teratas di Stack).
+
+        Aksi baru diambil (pop) dari Stack setelah pembatalan berhasil.
+        Kalau gagal (misalnya pesanan sudah SELESAI), aksi tetap di Stack.
+        """
         if self.actions.is_empty():
             raise ValueError("Tidak ada aksi yang bisa di-undo")
-        catatan = self.actions.pop()
-        return self.cancel_order(catatan.payload)
+        catatan = self.actions.peek()
+        order = self.cancel_order(catatan.payload)
+        self.actions.pop()
+        return order
+
+    def next_kitchen_ticket(self):
+        """Tiket terdepan di antrean dapur tanpa mengeluarkannya (front)."""
+        if self.kitchen_queue.is_empty():
+            return None
+        return self.kitchen_queue.front()
+
+    def last_action(self):
+        """Aksi teratas di Stack tanpa mengeluarkannya (peek)."""
+        if self.actions.is_empty():
+            return None
+        return self.actions.peek()
 
     def kitchen_queue_lines(self):
         hasil = DynamicArray()
@@ -152,6 +181,18 @@ class RestaurantService:
         if pelanggan is None:
             raise ValueError("Pelanggan tidak ditemukan")
         return pelanggan.riwayat
+
+    def find_in_history(self, id_pelanggan, id_pesanan):
+        """Cari satu pesanan di riwayat (Linked List) pelanggan."""
+        return self.customer_history(id_pelanggan).search(lambda o: o.id_pesanan == id_pesanan)
+
+    def clean_history(self, id_pelanggan):
+        """Hapus pesanan berstatus DIBATALKAN dari riwayat (Linked List) pelanggan."""
+        riwayat = self.customer_history(id_pelanggan)
+        jumlah = 0
+        while riwayat.delete(lambda o: o.status == "DIBATALKAN") is not None:
+            jumlah += 1
+        return jumlah
 
     def add_area(self, nama):
         if nama.strip() == "":

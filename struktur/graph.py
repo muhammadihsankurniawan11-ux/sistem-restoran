@@ -1,3 +1,9 @@
+"""graph.py - Graph dengan representasi adjacency list.
+
+berarah=False : sisi a-b dicatat di daftar tetangga a DAN b.
+berarah=True  : sisi a->b hanya dicatat di daftar tetangga a.
+berbobot=False: bobot diabaikan (disimpan 1) dan tidak ditampilkan.
+"""
 from .dynamic_array import DynamicArray
 from .linked_list import LinkedList
 from .antrean import Queue
@@ -6,12 +12,18 @@ from .antrean import Queue
 class Vertex:
     def __init__(self, nama):
         self.nama = nama
-        self.tetangga = LinkedList()  
+        self.tetangga = LinkedList()  # isi: pasangan (nama_tetangga, bobot)
 
 
 class Graph:
-    def __init__(self):
+    def __init__(self, berarah=False, berbobot=True):
         self.simpul = DynamicArray()
+        self.berarah = berarah
+        self.berbobot = berbobot
+
+    def jenis(self):
+        return (("berarah" if self.berarah else "tidak berarah") + ", " +
+                ("berbobot" if self.berbobot else "tidak berbobot"))
 
     def _cari(self, nama):
         return self.simpul.find_index(lambda v: v.nama == nama)
@@ -25,10 +37,13 @@ class Graph:
         ia, ib = self._cari(a), self._cari(b)
         if ia == -1 or ib == -1:
             raise ValueError("Simpul tidak ditemukan")
+        if not self.berbobot:
+            bobot = 1
         va, vb = self.simpul.get(ia), self.simpul.get(ib)
-        if va.tetangga.search(lambda p: p[0] == b) is None:  
+        if va.tetangga.search(lambda p: p[0] == b) is None:
             va.tetangga.insert_last((b, bobot))
-            vb.tetangga.insert_last((a, bobot))  
+        if not self.berarah and vb.tetangga.search(lambda p: p[0] == a) is None:
+            vb.tetangga.insert_last((a, bobot))
 
     def neighbors(self, nama):
         i = self._cari(nama)
@@ -81,6 +96,6 @@ class Graph:
             isi = ""
             node = v.tetangga.head
             while node is not None:
-                isi += f" {node.data[0]}({node.data[1]})"
+                isi += f" {node.data[0]}" + (f"({node.data[1]})" if self.berbobot else "")
                 node = node.next
             print(f"  {v.nama} ->{isi}")
