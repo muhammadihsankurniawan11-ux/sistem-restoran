@@ -89,9 +89,10 @@ class RestaurantApp:
     def menu_menu(self):
         self.jalankan("Kelola menu",
                       ["Tambah menu", "Lihat semua (terurut)", "Cari menu by ID",
-                       "Ubah harga", "Hapus menu", "Traversal & bentuk BST"],
+                       "Ubah harga", "Hapus menu", "Traversal & bentuk BST", "Lihat semua menu (lengkap)"],
                       [self.tambah_menu, self.lihat_menu, self.cari_menu,
-                       self.ubah_harga, self.hapus_menu, self.tampil_bst])
+                       self.ubah_harga, self.hapus_menu, self.tampil_bst,
+                       self.lihat_menu_lengkap])
 
     def tambah_menu(self):
         nama = baca_teks("Nama menu: ")
@@ -102,6 +103,10 @@ class RestaurantApp:
 
     def lihat_menu(self):
         cetak_ringkas(self.svc.menus_sorted())
+
+    def lihat_menu_lengkap(self):
+        menu = self.svc.menus_sorted()
+        cetak_ringkas(menu, menu.size)
 
     def cari_menu(self):
         menu = self.svc.find_menu(baca_teks("ID menu: ").upper())
@@ -135,9 +140,9 @@ class RestaurantApp:
     def menu_pelanggan(self):
         self.jalankan("Kelola pelanggan",
                       ["Tambah pelanggan", "Cari pelanggan by ID", "Ubah data pelanggan",
-                       "Lihat semua", "Isi hash table"],
+                       "Lihat daftar pelanggan", "Isi hash table", "Lihat semua pelanggan (lengkap)"],
                       [self.tambah_pelanggan, self.cari_pelanggan, self.ubah_pelanggan,
-                       self.lihat_pelanggan, self.tampil_hash])
+                       self.lihat_pelanggan, self.tampil_hash, self.lihat_pelanggan_lengkap])
 
     def tambah_pelanggan(self):
         nama = baca_teks("Nama pelanggan: ")
@@ -158,6 +163,9 @@ class RestaurantApp:
 
     def lihat_pelanggan(self):
         cetak_ringkas(self.svc.customers)
+
+    def lihat_pelanggan_lengkap(self):
+        cetak_ringkas(self.svc.orders, self.svc.orders.size)    
 
     def tampil_hash(self):
         tabel = self.svc.customer_hash
