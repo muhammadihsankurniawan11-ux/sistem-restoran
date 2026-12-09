@@ -35,6 +35,12 @@ Untuk membandingkan kecepatan struktur data:
 python benchmark.py
 ```
 
+Untuk menjalankan unit test (28 test: struktur data, model, service, undo, dan data contoh):
+
+```
+python -m unittest discover tests -v
+```
+
 ## Fitur
 
 1. **Kelola menu**: tambah, lihat (terurut), cari by ID, ubah harga, hapus, lihat bentuk BST
@@ -69,6 +75,7 @@ MENUNGGU --(dapur ambil tiket)--> DIPROSES --(diselesaikan)--> SELESAI
 | `models.py` | Kelas data: `Menu`, `Customer`, `Order`, `OrderDetail`, `Area`, `KitchenTicket`, `ActionRecord` |
 | `data_generator.py` | Pembuat data contoh (seed acak tetap, jadi hasilnya selalu sama) |
 | `benchmark.py` | Perbandingan kecepatan antar struktur data |
+| `tests/test_restoran.py` | Unit test |
 | `struktur/` | Implementasi struktur data |
 
 ## Struktur data yang dipakai
